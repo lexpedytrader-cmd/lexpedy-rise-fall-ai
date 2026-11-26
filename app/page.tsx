@@ -3,10 +3,23 @@
 import { useState } from "react";
 
 const pages = ["Dashboard", "Scanner", "Signals", "Risk", "Chart"];
+const categories = ["Derived", "Forex", "Commodities", "Stocks & Indices"];
+const intervals = ["1m", "2m", "5m", "10m", "15m", "30m", "1h"];
 
 export default function Home() {
   const [page, setPage] = useState("Dashboard");
   const [auto, setAuto] = useState(false);
+  const [selected, setSelected] = useState(["Derived"]);
+  const [timeframe, setTimeframe] = useState("1m");
+  const [score, setScore] = useState(70);
+
+  function toggleCategory(category: string) {
+    setSelected(prev =>
+      prev.includes(category)
+        ? prev.filter(item => item !== category)
+        : [...prev, category]
+    );
+  }
 
   return (
     <main className="min-h-screen bg-slate-950 text-white p-4 pb-24">
@@ -16,9 +29,9 @@ export default function Home() {
         <p className="text-slate-400 text-sm mt-1">{page}</p>
       </header>
 
-      <section className="mt-5">
+      <section className="mt-5 space-y-4">
         {page === "Dashboard" && (
-          <div className="space-y-4">
+          <>
             <div className="bg-slate-900 p-5 rounded-2xl border border-slate-800">
               <h2 className="font-bold">Bot Control</h2>
               <button onClick={() => setAuto(!auto)}
@@ -31,29 +44,75 @@ export default function Home() {
                 Demo only. No real trades.
               </p>
             </div>
-
             <div className="grid grid-cols-2 gap-3">
-              {["Markets scanned: 0", "Signals: 0",
-                "Open contracts: 0", "Daily P/L: 0.00"].map(item => (
-                <div key={item} className="bg-slate-900 p-4 rounded-xl border border-slate-800">
-                  {item}
-                </div>
+              {["Markets scanned: 0", "Signals: 0", "Open contracts: 0", "Daily P/L: 0.00"].map(item => (
+                <div key={item} className="bg-slate-900 p-4 rounded-xl border border-slate-800">{item}</div>
               ))}
             </div>
-
             <div className="bg-slate-900 p-5 rounded-xl border border-slate-800">
               <h2 className="font-bold">Signal Threshold</h2>
-              <p className="text-cyan-400 text-2xl mt-2">70% minimum</p>
+              <p className="text-cyan-400 text-2xl mt-2">{score}% minimum</p>
             </div>
-          </div>
+          </>
         )}
 
         {page === "Scanner" && (
-          <div className="bg-slate-900 p-5 rounded-xl">
-            <h2 className="font-bold text-lg">Market Scanner</h2>
-            <p className="text-slate-400 mt-3">Scanner not connected yet.</p>
-            <p className="mt-4">Markets scanned: 0</p>
-            <p className="mt-2">Qualified setups: 0</p>
+          <div className="bg-slate-900 p-5 rounded-xl border border-slate-800 space-y-5">
+            <h2 className="font-bold text-lg">Scanner Configuration</h2>
+
+            <div>
+              <p className="text-sm text-slate-400 mb-3">Market Categories</p>
+              <div className="space-y-2">
+                {categories.map(category => (
+                  <button key={category} onClick={() => toggleCategory(category)}
+                    className={`w-full text-left p-3 rounded-lg border ${
+                      selected.includes(category)
+                        ? "border-cyan-500 bg-cyan-950"
+                        : "border-slate-700 bg-slate-800"
+                    }`}>
+                    {selected.includes(category) ? "☑ " : "☐ "}{category}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <p className="text-sm text-slate-400 mb-3">Analysis Timeframe</p>
+              <div className="grid grid-cols-3 gap-2">
+                {intervals.map(interval => (
+                  <button key={interval} onClick={() => setTimeframe(interval)}
+                    className={`p-3 rounded-lg ${
+                      timeframe === interval ? "bg-cyan-600" : "bg-slate-800"
+                    }`}>
+                    {interval}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <p className="text-sm text-slate-400 mb-2">Minimum Signal Score</p>
+              <div className="flex gap-2">
+                {[70, 75, 80, 85, 90].map(value => (
+                  <button key={value} onClick={() => setScore(value)}
+                    className={`flex-1 py-3 rounded-lg ${
+                      score === value ? "bg-cyan-600" : "bg-slate-800"
+                    }`}>
+                    {value}
+                  </button>
+                ))}
+              </div>
+              <p className="text-cyan-400 mt-3 font-bold">{score}% minimum</p>
+            </div>
+
+            <div className="rounded-lg bg-slate-800 p-4 text-sm">
+              <p>Selected categories: {selected.length}</p>
+              <p className="mt-2">Timeframe: {timeframe}</p>
+              <p className="mt-2">Threshold: {score}%</p>
+              <p className="text-amber-400 mt-3">
+                Configuration preview only. Scanner is not connected.
+              </p>
+            </div>
           </div>
         )}
 
@@ -61,7 +120,6 @@ export default function Home() {
           <div className="bg-slate-900 p-5 rounded-xl">
             <h2 className="font-bold text-lg">Signal Inbox</h2>
             <p className="text-slate-400 mt-3">No signals yet.</p>
-            <p className="text-sm mt-3">Qualified signals will appear here.</p>
           </div>
         )}
 
@@ -72,9 +130,7 @@ export default function Home() {
             <p>Daily loss limit: Not configured</p>
             <p>Daily profit limit: Not configured</p>
             <p>Maximum open trades: Not configured</p>
-            <p className="text-amber-400 text-sm">
-              Risk settings are not active yet.
-            </p>
+            <p className="text-amber-400 text-sm">Risk settings are not active yet.</p>
           </div>
         )}
 
@@ -84,10 +140,8 @@ export default function Home() {
             <div className="h-64 mt-4 border border-slate-700 rounded-xl flex items-center justify-center text-slate-500">
               Candlestick chart pending
             </div>
-            <p className="mt-4">Timeframe: 1 minute</p>
-            <p className="text-slate-400 text-sm mt-2">
-              Live market data not connected.
-            </p>
+            <p className="mt-4">Timeframe: {timeframe}</p>
+            <p className="text-slate-400 text-sm mt-2">Live market data not connected.</p>
           </div>
         )}
       </section>
